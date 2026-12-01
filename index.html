@@ -1,1 +1,2260 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMTM0MTg1ODQzNDcxMTMxOTkxMiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Q4Njk3YzI3NzVlMWYxYzhfcG9ydGZvbGlvLmh0bWwtNjc2In0sImV4cCI6MTc5NjE0MjkxMiwiaWF0IjoxNzk2MTM5MzEyLCJhbGciOiJSUzI1NiJ9.BUa1MNiqEWq9kF5f6aXq_ZiYPTI3Qal15gzw650hFdGkot3_ij5RANS50QpU_nnddmZYNY9S4Sk0fz1u-DKvXigZL3rfVTOdsvwwZ0ZfWlqYqsaN3y7DWAC8nPCwbwpGdVJH5lunMguia8U0SyFC5S70GeAOIk96jxKnyqV-FM3fHy_rlyHJgAcHDynOnhZ1b2f-4PxwY9ms-rhVnOXoLK8teXyrQ9mfET56FcHGzyAfmr-RVwLNmVjs-a79-sqDIdgDtKj6LXsTjeOQPB7VnVUbr5zTIUUL0sjuYbXs76picB4M6o1WUyQx1Yj2pZmNtmWk7gE6HH1ADdQsTnljnw","c_d8697c2775e1f1c8_portfolio.html-676")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
 
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onaxys AI Portfolio // Simulations, Sites &amp; Games</title>
+  <!-- Google Fonts for Neo-Brutalist & Cyber-Arcade Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Syne:wght@700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       STRICT 5-COLOR PALETTE SYSTEM
+       Allowed Colors ONLY: #f54f07, #de31a4, #20a886, #fff, #000
+       ========================================================================== */
+    :root {
+      --orange: #f54f07;
+      --magenta: #de31a4;
+      --teal: #20a886;
+      --white: #fff;
+      --black: #000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--black);
+      color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Custom Scrollbar strictly in palette */
+    ::-webkit-scrollbar {
+      width: 12px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--black);
+      border-left: 2px solid var(--white);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--orange);
+      border: 2px solid var(--black);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--magenta);
+    }
+
+    /* ==========================================================================
+       INTERACTIVE BACKGROUND CANVAS
+       ========================================================================== */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Main Content Wrapper above Canvas */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      flex: 1;
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================== */
+    header.top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 0;
+      border-bottom: 3px solid var(--white);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--white);
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      background: var(--orange);
+      border: 3px solid var(--white);
+      box-shadow: 4px 4px 0 var(--teal);
+      display: grid;
+      place-items: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--black);
+      border-radius: 6px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .brand:hover .brand-badge {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--magenta);
+    }
+
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .status-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.45rem 0.85rem;
+      border: 2px solid var(--teal);
+      color: var(--teal);
+      background: var(--black);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      background: var(--teal);
+      border-radius: 50%;
+      animation: pulse 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    .btn-add-project {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: var(--magenta);
+      color: var(--white);
+      border: 3px solid var(--white);
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--white);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-add-project:hover {
+      background: var(--orange);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--white);
+    }
+
+    .btn-add-project:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--white);
+    }
+
+    .btn-copy-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: var(--teal);
+      color: var(--black);
+      border: 3px solid var(--white);
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--white);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-copy-code:hover {
+      background: var(--white);
+      color: var(--black);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--teal);
+    }
+
+    .btn-copy-code:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--white);
+    }
+
+    /* ==========================================================================
+       HERO SECTION
+       ========================================================================== */
+    .hero {
+      padding: 4.5rem 0 3rem;
+      text-align: center;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      background: var(--white);
+      color: var(--black);
+      padding: 0.35rem 0.9rem;
+      border: 2px solid var(--white);
+      box-shadow: 4px 4px 0 var(--orange);
+      border-radius: 6px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.5rem, 6.5vw, 5rem);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title .accent-sim {
+      color: var(--orange);
+      text-decoration: underline;
+      text-decoration-thickness: 5px;
+      text-underline-offset: 6px;
+    }
+
+    .hero-title .accent-site {
+      color: var(--magenta);
+      text-decoration: underline;
+      text-decoration-thickness: 5px;
+      text-underline-offset: 6px;
+    }
+
+    .hero-title .accent-game {
+      color: var(--teal);
+      text-decoration: underline;
+      text-decoration-thickness: 5px;
+      text-underline-offset: 6px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      color: var(--white);
+      max-width: 680px;
+      margin: 0 auto 2.5rem;
+      opacity: 0.92;
+    }
+
+    /* ==========================================================================
+       FILTER TABS BAR
+       ========================================================================== */
+    .filter-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 3.25rem;
+    }
+
+    .filter-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      padding: 0.7rem 1.4rem;
+      background: var(--black);
+      color: var(--white);
+      border: 3px solid var(--white);
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--white);
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .filter-btn:hover {
+      transform: translate(-2px, -2px);
+    }
+
+    .filter-btn[data-filter="all"].active,
+    .filter-btn[data-filter="all"]:hover {
+      background: var(--white);
+      color: var(--black);
+      box-shadow: 5px 5px 0 var(--orange);
+    }
+
+    .filter-btn[data-filter="Simulation"].active,
+    .filter-btn[data-filter="Simulation"]:hover {
+      background: var(--orange);
+      color: var(--black);
+      border-color: var(--white);
+      box-shadow: 5px 5px 0 var(--white);
+    }
+
+    .filter-btn[data-filter="Site"].active,
+    .filter-btn[data-filter="Site"]:hover {
+      background: var(--magenta);
+      color: var(--white);
+      border-color: var(--white);
+      box-shadow: 5px 5px 0 var(--white);
+    }
+
+    .filter-btn[data-filter="Game"].active,
+    .filter-btn[data-filter="Game"]:hover {
+      background: var(--teal);
+      color: var(--black);
+      border-color: var(--white);
+      box-shadow: 5px 5px 0 var(--white);
+    }
+
+    .count-tag {
+      font-size: 0.75rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: var(--black);
+      color: var(--white);
+      border: 1.5px solid currentColor;
+    }
+
+    /* ==========================================================================
+       CENTERPIECE PROJECT CARD GRID
+       ========================================================================== */
+    .projects-section {
+      padding-bottom: 5rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 2.25rem;
+      justify-content: center;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .project-card {
+      background: var(--black);
+      border: 3px solid var(--white);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 8px 8px 0 var(--white);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.3s ease;
+      animation: cardEntrance 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Color-coded card hover shadows by category */
+    .project-card[data-category="Simulation"] {
+      box-shadow: 8px 8px 0 var(--orange);
+    }
+    .project-card[data-category="Simulation"]:hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 12px 12px 0 var(--orange);
+    }
+
+    .project-card[data-category="Site"] {
+      box-shadow: 8px 8px 0 var(--magenta);
+    }
+    .project-card[data-category="Site"]:hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 12px 12px 0 var(--magenta);
+    }
+
+    .project-card[data-category="Game"] {
+      box-shadow: 8px 8px 0 var(--teal);
+    }
+    .project-card[data-category="Game"]:hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 12px 12px 0 var(--teal);
+    }
+
+    /* Card Media / Artwork Container */
+    .card-visual {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--black);
+      border-bottom: 3px solid var(--white);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-visual svg,
+    .card-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .project-card:hover .card-visual svg,
+    .project-card:hover .card-visual img {
+      transform: scale(1.05);
+    }
+
+    /* Category Badge Overlay */
+    .category-badge {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.75rem;
+      border: 2.5px solid var(--black);
+      border-radius: 6px;
+      box-shadow: 3px 3px 0 var(--black);
+      z-index: 2;
+    }
+
+    .badge-Simulation {
+      background: var(--orange);
+      color: var(--black);
+    }
+
+    .badge-Site {
+      background: var(--magenta);
+      color: var(--white);
+    }
+
+    .badge-Game {
+      background: var(--teal);
+      color: var(--black);
+    }
+
+    /* Card Content Body */
+    .card-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.45rem;
+      line-height: 1.2;
+      color: var(--white);
+      margin-bottom: 0.6rem;
+    }
+
+    .card-desc {
+      font-size: 0.98rem;
+      color: var(--white);
+      opacity: 0.88;
+      line-height: 1.55;
+    }
+
+    /* Card Footer & Action Buttons */
+    .card-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: auto;
+      padding-top: 0.5rem;
+    }
+
+    .btn-launch {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      text-transform: uppercase;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      border: 2.5px solid var(--white);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .project-card[data-category="Simulation"] .btn-launch {
+      background: var(--orange);
+      color: var(--black);
+      box-shadow: 4px 4px 0 var(--white);
+    }
+    .project-card[data-category="Simulation"] .btn-launch:hover {
+      background: var(--white);
+      color: var(--black);
+      box-shadow: 5px 5px 0 var(--orange);
+      transform: translate(-2px, -2px);
+    }
+
+    .project-card[data-category="Site"] .btn-launch {
+      background: var(--magenta);
+      color: var(--white);
+      box-shadow: 4px 4px 0 var(--white);
+    }
+    .project-card[data-category="Site"] .btn-launch:hover {
+      background: var(--white);
+      color: var(--black);
+      box-shadow: 5px 5px 0 var(--magenta);
+      transform: translate(-2px, -2px);
+    }
+
+    .project-card[data-category="Game"] .btn-launch {
+      background: var(--teal);
+      color: var(--black);
+      box-shadow: 4px 4px 0 var(--white);
+    }
+    .project-card[data-category="Game"] .btn-launch:hover {
+      background: var(--white);
+      color: var(--black);
+      box-shadow: 5px 5px 0 var(--teal);
+      transform: translate(-2px, -2px);
+    }
+
+    .btn-preview {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: var(--black);
+      color: var(--white);
+      border: 2.5px solid var(--white);
+      padding: 0.8rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--white);
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-preview:hover {
+      background: var(--white);
+      color: var(--black);
+      transform: translate(-2px, -2px);
+    }
+
+    /* ==========================================================================
+       MODALS (PROJECT PREVIEW & ADD NEW PROJECT)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      background: var(--black);
+      border: 4px solid var(--white);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 640px;
+      box-shadow: 12px 12px 0 var(--orange);
+      overflow: hidden;
+      position: relative;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.15rem 1.5rem;
+      border-bottom: 3px solid var(--white);
+      background: var(--black);
+    }
+
+    .modal-header-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      text-transform: uppercase;
+    }
+
+    .modal-close {
+      background: var(--orange);
+      color: var(--black);
+      border: 2.5px solid var(--white);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 3px 3px 0 var(--white);
+    }
+
+    .modal-close:hover {
+      background: var(--magenta);
+      color: var(--white);
+    }
+
+    .modal-content {
+      padding: 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .preview-media {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 3px solid var(--white);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--black);
+    }
+
+    .preview-media svg,
+    .preview-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Form Controls in Add Project Modal */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .form-group label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      background: var(--black);
+      color: var(--white);
+      border: 2.5px solid var(--white);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 4px 4px 0 var(--orange);
+    }
+
+    .btn-submit {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      text-transform: uppercase;
+      background: var(--teal);
+      color: var(--black);
+      border: 3px solid var(--white);
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 5px 5px 0 var(--white);
+      margin-top: 0.5rem;
+    }
+
+    .btn-submit:hover {
+      background: var(--orange);
+      color: var(--black);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--teal);
+      color: var(--black);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.85rem 1.25rem;
+      border: 3px solid var(--white);
+      border-radius: 10px;
+      box-shadow: 6px 6px 0 var(--black), 8px 8px 0 var(--white);
+      z-index: 200;
+      transform: translateY(150%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 3px solid var(--white);
+      background: var(--black);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .palette-swatches {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--white);
+      border-radius: 5px;
+    }
+
+    .footer-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--white);
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-inner {
+        flex-direction: column;
+      }
+      .hero {
+        padding: 3rem 0 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Interactive 5-Color Cyber-Grid & Particle Canvas -->
+  <canvas id="bg-canvas" width="948" height="828"></canvas>
+
+  <div class="wrapper">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <a href="#" class="brand" aria-label="Home">
+        <div class="brand-badge">⚡</div>
+        <span class="brand-name">ONAXYS AI // PORTFOLIO</span>
+      </a>
+
+      <div class="header-actions">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>OPEN FOR BUILDS</span>
+        </div>
+        <button class="btn-copy-code" id="copyCodeBtn" title="Copy complete single-file HTML source">COPY CODE</button>
+        <button class="btn-add-project" id="openAddModalBtn">+ ADD PROJECT</button>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-eyebrow">ONAXYS AI PORTFOLIO • CREATIVE CODER • GAME DEV</div>
+      <h1 class="hero-title">
+        ONAXYS AI: <span class="accent-sim">SIMULATIONS</span>, <span class="accent-site">SITES</span> &amp; <span class="accent-game">GAMES</span>
+      </h1>
+      <p class="hero-subtitle">
+        Single-file interactive worlds, high-voltage web experiences, and physics-driven browser playgrounds built from scratch.
+      </p>
+
+      <!-- Category Filter Tabs -->
+      <nav class="filter-controls" aria-label="Project Categories">
+        <button class="filter-btn active" data-filter="all">
+          ALL BUILDS <span class="count-tag" id="count-all">6</span>
+        </button>
+        <button class="filter-btn" data-filter="Simulation">
+          SIMULATIONS <span class="count-tag" id="count-Simulation">2</span>
+        </button>
+        <button class="filter-btn" data-filter="Site">
+          SITES <span class="count-tag" id="count-Site">2</span>
+        </button>
+        <button class="filter-btn" data-filter="Game">
+          GAMES <span class="count-tag" id="count-Game">2</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- Centerpiece Project Card Grid -->
+    <main class="projects-section">
+      <div class="cards-grid" id="cardsGrid"><article class="project-card" data-category="Simulation" style="animation-delay: 0s;">
+          <div class="card-visual">
+            <span class="category-badge badge-Simulation">Simulation</span>
+            
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"></rect>
+          <g stroke="#fff" stroke-opacity="0.18" stroke-width="1.5">
+            <line x1="0" y1="80" x2="640" y2="80"></line><line x1="0" y1="160" x2="640" y2="160"></line>
+            <line x1="0" y1="240" x2="640" y2="240"></line><line x1="0" y1="320" x2="640" y2="320"></line>
+            <line x1="128" y1="0" x2="128" y2="400"></line><line x1="256" y1="0" x2="256" y2="400"></line>
+            <line x1="384" y1="0" x2="384" y2="400"></line><line x1="512" y1="0" x2="512" y2="400"></line>
+          </g>
+          <ellipse cx="320" cy="200" rx="220" ry="95" fill="none" stroke="#20a886" stroke-width="4" stroke-dasharray="12 8" transform="rotate(-14 320 200)"></ellipse>
+          <ellipse cx="320" cy="200" rx="145" ry="62" fill="none" stroke="#de31a4" stroke-width="4" transform="rotate(18 320 200)"></ellipse>
+          <circle cx="320" cy="200" r="46" fill="#f54f07" stroke="#fff" stroke-width="4"></circle>
+          <circle cx="135" cy="145" r="18" fill="#20a886" stroke="#fff" stroke-width="3"></circle>
+          <circle cx="485" cy="245" r="22" fill="#de31a4" stroke="#fff" stroke-width="3"></circle>
+          <circle cx="245" cy="285" r="11" fill="#fff"></circle>
+          <circle cx="420" cy="115" r="9" fill="#f54f07" stroke="#fff" stroke-width="2"></circle>
+        </svg>
+          </div>
+          <div class="card-body">
+            <div>
+              <h2 class="card-title">N-Body Gravity Sandbox</h2>
+              <p class="card-desc">Real-time orbital mechanics simulator where you spawn stars, black holes, and planetary rings with live velocity vectors.</p>
+            </div>
+            <div class="card-actions">
+              <a href="https://example.com/gravity-sandbox" target="_blank" rel="noopener noreferrer" class="btn-launch">
+                LAUNCH PROJECT ↗
+              </a>
+              <button type="button" class="btn-preview" data-id="1" title="Quick Inspect">
+                INSPECT
+              </button>
+            </div>
+          </div>
+        </article><article class="project-card" data-category="Site" style="animation-delay: 0.06s;">
+          <div class="card-visual">
+            <span class="category-badge badge-Site">Site</span>
+            
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"></rect>
+          <rect x="44" y="36" width="552" height="328" rx="14" fill="#000" stroke="#fff" stroke-width="4"></rect>
+          <rect x="44" y="36" width="552" height="42" rx="10" fill="#de31a4" stroke="#fff" stroke-width="4"></rect>
+          <circle cx="72" cy="57" r="7" fill="#000"></circle><circle cx="96" cy="57" r="7" fill="#fff"></circle><circle cx="120" cy="57" r="7" fill="#20a886"></circle>
+          <rect x="76" y="106" width="210" height="26" rx="5" fill="#f54f07"></rect>
+          <rect x="76" y="148" width="160" height="14" rx="4" fill="#fff"></rect>
+          <rect x="76" y="172" width="190" height="14" rx="4" fill="#fff" opacity="0.7"></rect>
+          <rect x="76" y="212" width="130" height="38" rx="8" fill="#20a886" stroke="#fff" stroke-width="3"></rect>
+          <g transform="translate(330, 106)">
+            <rect x="0" y="140" width="26" height="80" fill="#f54f07" stroke="#fff" stroke-width="2"></rect>
+            <rect x="38" y="85" width="26" height="135" fill="#de31a4" stroke="#fff" stroke-width="2"></rect>
+            <rect x="76" y="35" width="26" height="185" fill="#20a886" stroke="#fff" stroke-width="2"></rect>
+            <rect x="114" y="105" width="26" height="115" fill="#f54f07" stroke="#fff" stroke-width="2"></rect>
+            <rect x="152" y="55" width="26" height="165" fill="#de31a4" stroke="#fff" stroke-width="2"></rect>
+            <rect x="190" y="120" width="26" height="100" fill="#fff"></rect>
+          </g>
+        </svg>
+          </div>
+          <div class="card-body">
+            <div>
+              <h2 class="card-title">PulseWave Web Synth</h2>
+              <p class="card-desc">Interactive browser synthesizer and audio-reactive landing page built with Web Audio API and neo-brutalist UI controls.</p>
+            </div>
+            <div class="card-actions">
+              <a href="https://example.com/pulsewave-synth" target="_blank" rel="noopener noreferrer" class="btn-launch">
+                LAUNCH PROJECT ↗
+              </a>
+              <button type="button" class="btn-preview" data-id="2" title="Quick Inspect">
+                INSPECT
+              </button>
+            </div>
+          </div>
+        </article><article class="project-card" data-category="Game" style="animation-delay: 0.12s;">
+          <div class="card-visual">
+            <span class="category-badge badge-Game">Game</span>
+            
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"></rect>
+          <circle cx="90" cy="70" r="4" fill="#fff"></circle><circle cx="540" cy="90" r="5" fill="#f54f07"></circle>
+          <circle cx="160" cy="310" r="4" fill="#de31a4"></circle><circle cx="510" cy="320" r="4" fill="#fff"></circle>
+          <circle cx="320" cy="200" r="54" fill="#20a886" stroke="#fff" stroke-width="4"></circle>
+          <circle cx="320" cy="200" r="115" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 8"></circle>
+          <polygon points="320,56 338,94 302,94" fill="#f54f07" stroke="#fff" stroke-width="3"></polygon>
+          <line x1="320" y1="52" x2="320" y2="14" stroke="#de31a4" stroke-width="6" stroke-linecap="round"></line>
+          <polygon points="150,155 182,140 192,175 162,190" fill="#de31a4" stroke="#fff" stroke-width="3"></polygon>
+          <polygon points="465,235 505,225 512,265 472,272" fill="#f54f07" stroke="#fff" stroke-width="3"></polygon>
+          <rect x="24" y="24" width="120" height="24" rx="5" fill="#000" stroke="#20a886" stroke-width="2.5"></rect>
+          <rect x="30" y="30" width="82" height="12" rx="2" fill="#20a886"></rect>
+        </svg>
+          </div>
+          <div class="card-body">
+            <div>
+              <h2 class="card-title">Orbital Core Defender</h2>
+              <p class="card-desc">Fast-paced 360-degree arcade shooter. Rotate your shield turret, deflect incoming plasma meteors, and chain combo multipliers.</p>
+            </div>
+            <div class="card-actions">
+              <a href="https://example.com/orbital-defender" target="_blank" rel="noopener noreferrer" class="btn-launch">
+                LAUNCH PROJECT ↗
+              </a>
+              <button type="button" class="btn-preview" data-id="3" title="Quick Inspect">
+                INSPECT
+              </button>
+            </div>
+          </div>
+        </article><article class="project-card" data-category="Simulation" style="animation-delay: 0.18s;">
+          <div class="card-visual">
+            <span class="category-badge badge-Simulation">Simulation</span>
+            
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"></rect>
+          <path d="M0,250 C140,170 240,330 380,230 C490,150 560,260 640,210 L640,400 L0,400 Z" fill="#f54f07" stroke="#fff" stroke-width="4"></path>
+          <path d="M0,295 C160,240 280,365 430,285 C520,235 580,310 640,280 L640,400 L0,400 Z" fill="#de31a4" stroke="#fff" stroke-width="4"></path>
+          <path d="M0,340 C190,305 320,385 480,335 C550,315 600,350 640,335 L640,400 L0,400 Z" fill="#20a886" stroke="#fff" stroke-width="4"></path>
+          <circle cx="170" cy="135" r="26" fill="#20a886" stroke="#fff" stroke-width="3.5"></circle>
+          <circle cx="330" cy="110" r="36" fill="#f54f07" stroke="#fff" stroke-width="3.5"></circle>
+          <circle cx="485" cy="130" r="22" fill="#de31a4" stroke="#fff" stroke-width="3.5"></circle>
+        </svg>
+          </div>
+          <div class="card-body">
+            <div>
+              <h2 class="card-title">Euler Fluid &amp; Wave Lab</h2>
+              <p class="card-desc">2D Navier-Stokes fluid particle playground featuring interactive turbulence brushes, buoyancy spheres, and pressure heatmaps.</p>
+            </div>
+            <div class="card-actions">
+              <a href="https://example.com/fluid-lab" target="_blank" rel="noopener noreferrer" class="btn-launch">
+                LAUNCH PROJECT ↗
+              </a>
+              <button type="button" class="btn-preview" data-id="4" title="Quick Inspect">
+                INSPECT
+              </button>
+            </div>
+          </div>
+        </article><article class="project-card" data-category="Site" style="animation-delay: 0.24s;">
+          <div class="card-visual">
+            <span class="category-badge badge-Site">Site</span>
+            
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"></rect>
+          <rect x="64" y="48" width="240" height="140" rx="10" fill="#f54f07" stroke="#fff" stroke-width="4"></rect>
+          <rect x="332" y="48" width="244" height="140" rx="10" fill="#20a886" stroke="#fff" stroke-width="4"></rect>
+          <rect x="64" y="214" width="512" height="138" rx="10" fill="#de31a4" stroke="#fff" stroke-width="4"></rect>
+          <line x1="88" y1="88" x2="250" y2="88" stroke="#000" stroke-width="12" stroke-linecap="round"></line>
+          <line x1="88" y1="118" x2="210" y2="118" stroke="#fff" stroke-width="8" stroke-linecap="round"></line>
+          <circle cx="454" cy="118" r="38" fill="#000" stroke="#fff" stroke-width="4"></circle>
+          <polygon points="444,102 474,118 444,134" fill="#fff"></polygon>
+          <rect x="94" y="246" width="280" height="24" rx="5" fill="#000"></rect>
+          <rect x="94" y="286" width="180" height="34" rx="6" fill="#fff"></rect>
+        </svg>
+          </div>
+          <div class="card-body">
+            <div>
+              <h2 class="card-title">KINETIC // Studio Showcase</h2>
+              <p class="card-desc">High-contrast digital agency flagship website featuring kinetic typography, magnetic buttons, and zero-latency page transitions.</p>
+            </div>
+            <div class="card-actions">
+              <a href="https://example.com/kinetic-studio" target="_blank" rel="noopener noreferrer" class="btn-launch">
+                LAUNCH PROJECT ↗
+              </a>
+              <button type="button" class="btn-preview" data-id="5" title="Quick Inspect">
+                INSPECT
+              </button>
+            </div>
+          </div>
+        </article><article class="project-card" data-category="Game" style="animation-delay: 0.3s;">
+          <div class="card-visual">
+            <span class="category-badge badge-Game">Game</span>
+            
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"></rect>
+          <rect x="70" y="40" width="500" height="320" rx="12" fill="#000" stroke="#20a886" stroke-width="6"></rect>
+          <path d="M140,40 V160 H260 V100 H380 V220 H200 V290 H460 V140 H500" fill="none" stroke="#20a886" stroke-width="8" stroke-linecap="square"></path>
+          <circle cx="105" cy="100" r="18" fill="#f54f07" stroke="#fff" stroke-width="3"></circle>
+          <polygon points="105,100 124,90 124,110" fill="#000"></polygon>
+          <rect x="405" y="165" width="32" height="32" rx="12" fill="#de31a4" stroke="#fff" stroke-width="3"></rect>
+          <circle cx="415" cy="177" r="3.5" fill="#fff"></circle><circle cx="427" cy="177" r="3.5" fill="#fff"></circle>
+          <circle cx="170" cy="195" r="6" fill="#fff"></circle><circle cx="215" cy="195" r="6" fill="#fff"></circle>
+          <circle cx="260" cy="195" r="6" fill="#fff"></circle><circle cx="305" cy="195" r="6" fill="#fff"></circle>
+          <polygon points="515,305 523,322 541,324 528,336 531,354 515,345 499,354 502,336 489,324 507,322" fill="#f54f07" stroke="#fff" stroke-width="2"></polygon>
+        </svg>
+          </div>
+          <div class="card-body">
+            <div>
+              <h2 class="card-title">Cyber Grid Maze Runner</h2>
+              <p class="card-desc">Procedural neon labyrinth arcade game with adaptive AI chasers, dash power-ups, and synthesized chiptune sound effects.</p>
+            </div>
+            <div class="card-actions">
+              <a href="https://example.com/maze-runner" target="_blank" rel="noopener noreferrer" class="btn-launch">
+                LAUNCH PROJECT ↗
+              </a>
+              <button type="button" class="btn-preview" data-id="6" title="Quick Inspect">
+                INSPECT
+              </button>
+            </div>
+          </div>
+        </article></div>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-text">ONAXYS AI PORTFOLIO // STRICT 5-COLOR EDITION</div>
+      <div class="palette-swatches" title="Strict Palette: #f54f07, #de31a4, #20a886, #fff, #000">
+        <span class="swatch" style="background: #f54f07;"></span>
+        <span class="swatch" style="background: #de31a4;"></span>
+        <span class="swatch" style="background: #20a886;"></span>
+        <span class="swatch" style="background: #fff;"></span>
+        <span class="swatch" style="background: #000;"></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Quick-Preview Modal -->
+  <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="modal-box" id="previewModalBox">
+      <div class="modal-header">
+        <h2 class="modal-header-title" id="previewModalTitle">PROJECT INSPECTOR</h2>
+        <button class="modal-close" id="closePreviewBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="preview-media" id="previewModalMedia"></div>
+        <div>
+          <span class="category-badge" id="previewModalBadge" style="position: static; display: inline-block; margin-bottom: 0.75rem;">SIMULATION</span>
+          <h3 class="card-title" id="previewModalHeading">Project Title</h3>
+          <p class="card-desc" id="previewModalDesc">Project description goes here.</p>
+        </div>
+        <div class="card-actions">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-launch" id="previewModalLink" style="background: #f54f07; color: #000;">
+            LAUNCH LIVE SITE ↗
+          </a>
+          <button type="button" class="btn-preview" id="previewCopyUrlBtn">
+            COPY URL
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- "+ Add Project" Modal (Lets you add cards right in the browser!) -->
+  <div class="modal-backdrop" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-box" style="box-shadow: 12px 12px 0 #de31a4;">
+      <div class="modal-header">
+        <h2 class="modal-header-title" id="addModalTitle">+ ADD NEW PORTFOLIO CARD</h2>
+        <button class="modal-close" id="closeAddBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form class="modal-content" id="addProjectForm">
+        <div class="form-group">
+          <label for="projTitle">Project Title</label>
+          <input type="text" id="projTitle" placeholder="e.g., Quantum Wave Lab" required="">
+        </div>
+        <div class="form-group">
+          <label for="projCategory">Category</label>
+          <select id="projCategory" required="">
+            <option value="Simulation">Simulation</option>
+            <option value="Site">Site</option>
+            <option value="Game">Game</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="projDesc">Short Description</label>
+          <textarea id="projDesc" rows="3" placeholder="Describe what makes this simulation, site, or game awesome..." required=""></textarea>
+        </div>
+        <div class="form-group">
+          <label for="projUrl">Project Site URL</label>
+          <input type="url" id="projUrl" placeholder="https://your-project-link.com" value="https://example.com" required="">
+        </div>
+        <div class="form-group">
+          <label for="projImg">Custom Image URL (Optional — leave blank for auto-generated 5-color SVG art)</label>
+          <input type="url" id="projImg" placeholder="https://...">
+        </div>
+        <button type="submit" class="btn-submit">ADD CARD TO PORTFOLIO ↗</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div class="toast" id="toast">Project added to grid!</div>
+
+  <script>
+    /* ==========================================================================
+       EASY PORTFOLIO DATA CONFIGURATION
+       Edit the `PROJECTS` array below to customize your own titles, descriptions,
+       links, categories ('Simulation' | 'Site' | 'Game'), or custom image URLs!
+       ========================================================================== */
+    const CUSTOM_SVGS = {
+      gravity: `
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"/>
+          <g stroke="#fff" stroke-opacity="0.18" stroke-width="1.5">
+            <line x1="0" y1="80" x2="640" y2="80"/><line x1="0" y1="160" x2="640" y2="160"/>
+            <line x1="0" y1="240" x2="640" y2="240"/><line x1="0" y1="320" x2="640" y2="320"/>
+            <line x1="128" y1="0" x2="128" y2="400"/><line x1="256" y1="0" x2="256" y2="400"/>
+            <line x1="384" y1="0" x2="384" y2="400"/><line x1="512" y1="0" x2="512" y2="400"/>
+          </g>
+          <ellipse cx="320" cy="200" rx="220" ry="95" fill="none" stroke="#20a886" stroke-width="4" stroke-dasharray="12 8" transform="rotate(-14 320 200)"/>
+          <ellipse cx="320" cy="200" rx="145" ry="62" fill="none" stroke="#de31a4" stroke-width="4" transform="rotate(18 320 200)"/>
+          <circle cx="320" cy="200" r="46" fill="#f54f07" stroke="#fff" stroke-width="4"/>
+          <circle cx="135" cy="145" r="18" fill="#20a886" stroke="#fff" stroke-width="3"/>
+          <circle cx="485" cy="245" r="22" fill="#de31a4" stroke="#fff" stroke-width="3"/>
+          <circle cx="245" cy="285" r="11" fill="#fff"/>
+          <circle cx="420" cy="115" r="9" fill="#f54f07" stroke="#fff" stroke-width="2"/>
+        </svg>`,
+      synthSite: `
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"/>
+          <rect x="44" y="36" width="552" height="328" rx="14" fill="#000" stroke="#fff" stroke-width="4"/>
+          <rect x="44" y="36" width="552" height="42" rx="10" fill="#de31a4" stroke="#fff" stroke-width="4"/>
+          <circle cx="72" cy="57" r="7" fill="#000"/><circle cx="96" cy="57" r="7" fill="#fff"/><circle cx="120" cy="57" r="7" fill="#20a886"/>
+          <rect x="76" y="106" width="210" height="26" rx="5" fill="#f54f07"/>
+          <rect x="76" y="148" width="160" height="14" rx="4" fill="#fff"/>
+          <rect x="76" y="172" width="190" height="14" rx="4" fill="#fff" opacity="0.7"/>
+          <rect x="76" y="212" width="130" height="38" rx="8" fill="#20a886" stroke="#fff" stroke-width="3"/>
+          <g transform="translate(330, 106)">
+            <rect x="0" y="140" width="26" height="80" fill="#f54f07" stroke="#fff" stroke-width="2"/>
+            <rect x="38" y="85" width="26" height="135" fill="#de31a4" stroke="#fff" stroke-width="2"/>
+            <rect x="76" y="35" width="26" height="185" fill="#20a886" stroke="#fff" stroke-width="2"/>
+            <rect x="114" y="105" width="26" height="115" fill="#f54f07" stroke="#fff" stroke-width="2"/>
+            <rect x="152" y="55" width="26" height="165" fill="#de31a4" stroke="#fff" stroke-width="2"/>
+            <rect x="190" y="120" width="26" height="100" fill="#fff"/>
+          </g>
+        </svg>`,
+      orbitalGame: `
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"/>
+          <circle cx="90" cy="70" r="4" fill="#fff"/><circle cx="540" cy="90" r="5" fill="#f54f07"/>
+          <circle cx="160" cy="310" r="4" fill="#de31a4"/><circle cx="510" cy="320" r="4" fill="#fff"/>
+          <circle cx="320" cy="200" r="54" fill="#20a886" stroke="#fff" stroke-width="4"/>
+          <circle cx="320" cy="200" r="115" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 8"/>
+          <polygon points="320,56 338,94 302,94" fill="#f54f07" stroke="#fff" stroke-width="3"/>
+          <line x1="320" y1="52" x2="320" y2="14" stroke="#de31a4" stroke-width="6" stroke-linecap="round"/>
+          <polygon points="150,155 182,140 192,175 162,190" fill="#de31a4" stroke="#fff" stroke-width="3"/>
+          <polygon points="465,235 505,225 512,265 472,272" fill="#f54f07" stroke="#fff" stroke-width="3"/>
+          <rect x="24" y="24" width="120" height="24" rx="5" fill="#000" stroke="#20a886" stroke-width="2.5"/>
+          <rect x="30" y="30" width="82" height="12" rx="2" fill="#20a886"/>
+        </svg>`,
+      fluidSim: `
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"/>
+          <path d="M0,250 C140,170 240,330 380,230 C490,150 560,260 640,210 L640,400 L0,400 Z" fill="#f54f07" stroke="#fff" stroke-width="4"/>
+          <path d="M0,295 C160,240 280,365 430,285 C520,235 580,310 640,280 L640,400 L0,400 Z" fill="#de31a4" stroke="#fff" stroke-width="4"/>
+          <path d="M0,340 C190,305 320,385 480,335 C550,315 600,350 640,335 L640,400 L0,400 Z" fill="#20a886" stroke="#fff" stroke-width="4"/>
+          <circle cx="170" cy="135" r="26" fill="#20a886" stroke="#fff" stroke-width="3.5"/>
+          <circle cx="330" cy="110" r="36" fill="#f54f07" stroke="#fff" stroke-width="3.5"/>
+          <circle cx="485" cy="130" r="22" fill="#de31a4" stroke="#fff" stroke-width="3.5"/>
+        </svg>`,
+      brutalistSite: `
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"/>
+          <rect x="64" y="48" width="240" height="140" rx="10" fill="#f54f07" stroke="#fff" stroke-width="4"/>
+          <rect x="332" y="48" width="244" height="140" rx="10" fill="#20a886" stroke="#fff" stroke-width="4"/>
+          <rect x="64" y="214" width="512" height="138" rx="10" fill="#de31a4" stroke="#fff" stroke-width="4"/>
+          <line x1="88" y1="88" x2="250" y2="88" stroke="#000" stroke-width="12" stroke-linecap="round"/>
+          <line x1="88" y1="118" x2="210" y2="118" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="454" cy="118" r="38" fill="#000" stroke="#fff" stroke-width="4"/>
+          <polygon points="444,102 474,118 444,134" fill="#fff"/>
+          <rect x="94" y="246" width="280" height="24" rx="5" fill="#000"/>
+          <rect x="94" y="286" width="180" height="34" rx="6" fill="#fff"/>
+        </svg>`,
+      mazeGame: `
+        <svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="400" fill="#000"/>
+          <rect x="70" y="40" width="500" height="320" rx="12" fill="#000" stroke="#20a886" stroke-width="6"/>
+          <path d="M140,40 V160 H260 V100 H380 V220 H200 V290 H460 V140 H500" fill="none" stroke="#20a886" stroke-width="8" stroke-linecap="square"/>
+          <circle cx="105" cy="100" r="18" fill="#f54f07" stroke="#fff" stroke-width="3"/>
+          <polygon points="105,100 124,90 124,110" fill="#000"/>
+          <rect x="405" y="165" width="32" height="32" rx="12" fill="#de31a4" stroke="#fff" stroke-width="3"/>
+          <circle cx="415" cy="177" r="3.5" fill="#fff"/><circle cx="427" cy="177" r="3.5" fill="#fff"/>
+          <circle cx="170" cy="195" r="6" fill="#fff"/><circle cx="215" cy="195" r="6" fill="#fff"/>
+          <circle cx="260" cy="195" r="6" fill="#fff"/><circle cx="305" cy="195" r="6" fill="#fff"/>
+          <polygon points="515,305 523,322 541,324 528,336 531,354 515,345 499,354 502,336 489,324 507,322" fill="#f54f07" stroke="#fff" stroke-width="2"/>
+        </svg>`
+    };
+
+    const PROJECTS = [
+  {
+    "id": 1,
+    "title": "N-Body Gravity Sandbox",
+    "category": "Simulation",
+    "description": "Real-time orbital mechanics simulator where you spawn stars, black holes, and planetary rings with live velocity vectors.",
+    "url": "https://example.com/gravity-sandbox",
+    "svg": "\n        <svg viewBox=\"0 0 640 400\" xmlns=\"http://www.w3.org/2000/svg\">\n          <rect width=\"640\" height=\"400\" fill=\"#000\"/>\n          <g stroke=\"#fff\" stroke-opacity=\"0.18\" stroke-width=\"1.5\">\n            <line x1=\"0\" y1=\"80\" x2=\"640\" y2=\"80\"/><line x1=\"0\" y1=\"160\" x2=\"640\" y2=\"160\"/>\n            <line x1=\"0\" y1=\"240\" x2=\"640\" y2=\"240\"/><line x1=\"0\" y1=\"320\" x2=\"640\" y2=\"320\"/>\n            <line x1=\"128\" y1=\"0\" x2=\"128\" y2=\"400\"/><line x1=\"256\" y1=\"0\" x2=\"256\" y2=\"400\"/>\n            <line x1=\"384\" y1=\"0\" x2=\"384\" y2=\"400\"/><line x1=\"512\" y1=\"0\" x2=\"512\" y2=\"400\"/>\n          </g>\n          <ellipse cx=\"320\" cy=\"200\" rx=\"220\" ry=\"95\" fill=\"none\" stroke=\"#20a886\" stroke-width=\"4\" stroke-dasharray=\"12 8\" transform=\"rotate(-14 320 200)\"/>\n          <ellipse cx=\"320\" cy=\"200\" rx=\"145\" ry=\"62\" fill=\"none\" stroke=\"#de31a4\" stroke-width=\"4\" transform=\"rotate(18 320 200)\"/>\n          <circle cx=\"320\" cy=\"200\" r=\"46\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <circle cx=\"135\" cy=\"145\" r=\"18\" fill=\"#20a886\" stroke=\"#fff\" stroke-width=\"3\"/>\n          <circle cx=\"485\" cy=\"245\" r=\"22\" fill=\"#de31a4\" stroke=\"#fff\" stroke-width=\"3\"/>\n          <circle cx=\"245\" cy=\"285\" r=\"11\" fill=\"#fff\"/>\n          <circle cx=\"420\" cy=\"115\" r=\"9\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"2\"/>\n        </svg>"
+  },
+  {
+    "id": 2,
+    "title": "PulseWave Web Synth",
+    "category": "Site",
+    "description": "Interactive browser synthesizer and audio-reactive landing page built with Web Audio API and neo-brutalist UI controls.",
+    "url": "https://example.com/pulsewave-synth",
+    "svg": "\n        <svg viewBox=\"0 0 640 400\" xmlns=\"http://www.w3.org/2000/svg\">\n          <rect width=\"640\" height=\"400\" fill=\"#000\"/>\n          <rect x=\"44\" y=\"36\" width=\"552\" height=\"328\" rx=\"14\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <rect x=\"44\" y=\"36\" width=\"552\" height=\"42\" rx=\"10\" fill=\"#de31a4\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <circle cx=\"72\" cy=\"57\" r=\"7\" fill=\"#000\"/><circle cx=\"96\" cy=\"57\" r=\"7\" fill=\"#fff\"/><circle cx=\"120\" cy=\"57\" r=\"7\" fill=\"#20a886\"/>\n          <rect x=\"76\" y=\"106\" width=\"210\" height=\"26\" rx=\"5\" fill=\"#f54f07\"/>\n          <rect x=\"76\" y=\"148\" width=\"160\" height=\"14\" rx=\"4\" fill=\"#fff\"/>\n          <rect x=\"76\" y=\"172\" width=\"190\" height=\"14\" rx=\"4\" fill=\"#fff\" opacity=\"0.7\"/>\n          <rect x=\"76\" y=\"212\" width=\"130\" height=\"38\" rx=\"8\" fill=\"#20a886\" stroke=\"#fff\" stroke-width=\"3\"/>\n          <g transform=\"translate(330, 106)\">\n            <rect x=\"0\" y=\"140\" width=\"26\" height=\"80\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"2\"/>\n            <rect x=\"38\" y=\"85\" width=\"26\" height=\"135\" fill=\"#de31a4\" stroke=\"#fff\" stroke-width=\"2\"/>\n            <rect x=\"76\" y=\"35\" width=\"26\" height=\"185\" fill=\"#20a886\" stroke=\"#fff\" stroke-width=\"2\"/>\n            <rect x=\"114\" y=\"105\" width=\"26\" height=\"115\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"2\"/>\n            <rect x=\"152\" y=\"55\" width=\"26\" height=\"165\" fill=\"#de31a4\" stroke=\"#fff\" stroke-width=\"2\"/>\n            <rect x=\"190\" y=\"120\" width=\"26\" height=\"100\" fill=\"#fff\"/>\n          </g>\n        </svg>"
+  },
+  {
+    "id": 3,
+    "title": "Orbital Core Defender",
+    "category": "Game",
+    "description": "Fast-paced 360-degree arcade shooter. Rotate your shield turret, deflect incoming plasma meteors, and chain combo multipliers.",
+    "url": "https://example.com/orbital-defender",
+    "svg": "\n        <svg viewBox=\"0 0 640 400\" xmlns=\"http://www.w3.org/2000/svg\">\n          <rect width=\"640\" height=\"400\" fill=\"#000\"/>\n          <circle cx=\"90\" cy=\"70\" r=\"4\" fill=\"#fff\"/><circle cx=\"540\" cy=\"90\" r=\"5\" fill=\"#f54f07\"/>\n          <circle cx=\"160\" cy=\"310\" r=\"4\" fill=\"#de31a4\"/><circle cx=\"510\" cy=\"320\" r=\"4\" fill=\"#fff\"/>\n          <circle cx=\"320\" cy=\"200\" r=\"54\" fill=\"#20a886\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <circle cx=\"320\" cy=\"200\" r=\"115\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-dasharray=\"6 8\"/>\n          <polygon points=\"320,56 338,94 302,94\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"3\"/>\n          <line x1=\"320\" y1=\"52\" x2=\"320\" y2=\"14\" stroke=\"#de31a4\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n          <polygon points=\"150,155 182,140 192,175 162,190\" fill=\"#de31a4\" stroke=\"#fff\" stroke-width=\"3\"/>\n          <polygon points=\"465,235 505,225 512,265 472,272\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"3\"/>\n          <rect x=\"24\" y=\"24\" width=\"120\" height=\"24\" rx=\"5\" fill=\"#000\" stroke=\"#20a886\" stroke-width=\"2.5\"/>\n          <rect x=\"30\" y=\"30\" width=\"82\" height=\"12\" rx=\"2\" fill=\"#20a886\"/>\n        </svg>"
+  },
+  {
+    "id": 4,
+    "title": "Euler Fluid & Wave Lab",
+    "category": "Simulation",
+    "description": "2D Navier-Stokes fluid particle playground featuring interactive turbulence brushes, buoyancy spheres, and pressure heatmaps.",
+    "url": "https://example.com/fluid-lab",
+    "svg": "\n        <svg viewBox=\"0 0 640 400\" xmlns=\"http://www.w3.org/2000/svg\">\n          <rect width=\"640\" height=\"400\" fill=\"#000\"/>\n          <path d=\"M0,250 C140,170 240,330 380,230 C490,150 560,260 640,210 L640,400 L0,400 Z\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <path d=\"M0,295 C160,240 280,365 430,285 C520,235 580,310 640,280 L640,400 L0,400 Z\" fill=\"#de31a4\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <path d=\"M0,340 C190,305 320,385 480,335 C550,315 600,350 640,335 L640,400 L0,400 Z\" fill=\"#20a886\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <circle cx=\"170\" cy=\"135\" r=\"26\" fill=\"#20a886\" stroke=\"#fff\" stroke-width=\"3.5\"/>\n          <circle cx=\"330\" cy=\"110\" r=\"36\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"3.5\"/>\n          <circle cx=\"485\" cy=\"130\" r=\"22\" fill=\"#de31a4\" stroke=\"#fff\" stroke-width=\"3.5\"/>\n        </svg>"
+  },
+  {
+    "id": 5,
+    "title": "KINETIC // Studio Showcase",
+    "category": "Site",
+    "description": "High-contrast digital agency flagship website featuring kinetic typography, magnetic buttons, and zero-latency page transitions.",
+    "url": "https://example.com/kinetic-studio",
+    "svg": "\n        <svg viewBox=\"0 0 640 400\" xmlns=\"http://www.w3.org/2000/svg\">\n          <rect width=\"640\" height=\"400\" fill=\"#000\"/>\n          <rect x=\"64\" y=\"48\" width=\"240\" height=\"140\" rx=\"10\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <rect x=\"332\" y=\"48\" width=\"244\" height=\"140\" rx=\"10\" fill=\"#20a886\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <rect x=\"64\" y=\"214\" width=\"512\" height=\"138\" rx=\"10\" fill=\"#de31a4\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <line x1=\"88\" y1=\"88\" x2=\"250\" y2=\"88\" stroke=\"#000\" stroke-width=\"12\" stroke-linecap=\"round\"/>\n          <line x1=\"88\" y1=\"118\" x2=\"210\" y2=\"118\" stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n          <circle cx=\"454\" cy=\"118\" r=\"38\" fill=\"#000\" stroke=\"#fff\" stroke-width=\"4\"/>\n          <polygon points=\"444,102 474,118 444,134\" fill=\"#fff\"/>\n          <rect x=\"94\" y=\"246\" width=\"280\" height=\"24\" rx=\"5\" fill=\"#000\"/>\n          <rect x=\"94\" y=\"286\" width=\"180\" height=\"34\" rx=\"6\" fill=\"#fff\"/>\n        </svg>"
+  },
+  {
+    "id": 6,
+    "title": "Cyber Grid Maze Runner",
+    "category": "Game",
+    "description": "Procedural neon labyrinth arcade game with adaptive AI chasers, dash power-ups, and synthesized chiptune sound effects.",
+    "url": "https://example.com/maze-runner",
+    "svg": "\n        <svg viewBox=\"0 0 640 400\" xmlns=\"http://www.w3.org/2000/svg\">\n          <rect width=\"640\" height=\"400\" fill=\"#000\"/>\n          <rect x=\"70\" y=\"40\" width=\"500\" height=\"320\" rx=\"12\" fill=\"#000\" stroke=\"#20a886\" stroke-width=\"6\"/>\n          <path d=\"M140,40 V160 H260 V100 H380 V220 H200 V290 H460 V140 H500\" fill=\"none\" stroke=\"#20a886\" stroke-width=\"8\" stroke-linecap=\"square\"/>\n          <circle cx=\"105\" cy=\"100\" r=\"18\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"3\"/>\n          <polygon points=\"105,100 124,90 124,110\" fill=\"#000\"/>\n          <rect x=\"405\" y=\"165\" width=\"32\" height=\"32\" rx=\"12\" fill=\"#de31a4\" stroke=\"#fff\" stroke-width=\"3\"/>\n          <circle cx=\"415\" cy=\"177\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"427\" cy=\"177\" r=\"3.5\" fill=\"#fff\"/>\n          <circle cx=\"170\" cy=\"195\" r=\"6\" fill=\"#fff\"/><circle cx=\"215\" cy=\"195\" r=\"6\" fill=\"#fff\"/>\n          <circle cx=\"260\" cy=\"195\" r=\"6\" fill=\"#fff\"/><circle cx=\"305\" cy=\"195\" r=\"6\" fill=\"#fff\"/>\n          <polygon points=\"515,305 523,322 541,324 528,336 531,354 515,345 499,354 502,336 489,324 507,322\" fill=\"#f54f07\" stroke=\"#fff\" stroke-width=\"2\"/>\n        </svg>"
+  }
+];
+
+    let activeFilter = "all";
+
+    /* ==========================================================================
+       DOM REFERENCES & RENDER LOGIC
+       ========================================================================== */
+    const cardsGrid = document.getElementById("cardsGrid");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+
+    function updateCategoryCounts() {
+      document.getElementById("count-all").textContent = PROJECTS.length;
+      document.getElementById("count-Simulation").textContent = PROJECTS.filter(p => p.category === "Simulation").length;
+      document.getElementById("count-Site").textContent = PROJECTS.filter(p => p.category === "Site").length;
+      document.getElementById("count-Game").textContent = PROJECTS.filter(p => p.category === "Game").length;
+    }
+
+    function renderCards(filter = "all") {
+      cardsGrid.innerHTML = "";
+      const filtered = filter === "all"
+        ? PROJECTS
+        : PROJECTS.filter(project => project.category === filter);
+
+      filtered.forEach((project, idx) => {
+        const card = document.createElement("article");
+        card.className = "project-card";
+        card.dataset.category = project.category;
+        card.style.animationDelay = `${idx * 0.06}s`;
+
+        const visualMarkup = project.imageUrl
+          ? `<img src="${project.imageUrl}" alt="${project.title}" onerror="this.outerHTML=\`${CUSTOM_SVGS.gravity.replace(/"/g, '&quot;')}\`" />`
+          : project.svg;
+
+        card.innerHTML = `
+          <div class="card-visual">
+            <span class="category-badge badge-${project.category}">${project.category}</span>
+            ${visualMarkup}
+          </div>
+          <div class="card-body">
+            <div>
+              <h2 class="card-title">${project.title}</h2>
+              <p class="card-desc">${project.description}</p>
+            </div>
+            <div class="card-actions">
+              <a href="${project.url}" target="_blank" rel="noopener noreferrer" class="btn-launch">
+                LAUNCH PROJECT ↗
+              </a>
+              <button type="button" class="btn-preview" data-id="${project.id}" title="Quick Inspect">
+                INSPECT
+              </button>
+            </div>
+          </div>
+        `;
+
+        cardsGrid.appendChild(card);
+      });
+
+      // Attach Quick-Inspect Modal Listeners
+      document.querySelectorAll(".btn-preview").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const proj = PROJECTS.find(p => p.id === Number(btn.dataset.id));
+          if (proj) openPreviewModal(proj);
+        });
+      });
+    }
+
+    // Filter Button Click Handling
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderCards(activeFilter);
+      });
+    });
+
+    /* ==========================================================================
+       MODALS LOGIC (QUICK PREVIEW & ADD PROJECT)
+       ========================================================================== */
+    const previewModal = document.getElementById("previewModal");
+    const previewModalBox = document.getElementById("previewModalBox");
+    const previewModalMedia = document.getElementById("previewModalMedia");
+    const previewModalBadge = document.getElementById("previewModalBadge");
+    const previewModalHeading = document.getElementById("previewModalHeading");
+    const previewModalDesc = document.getElementById("previewModalDesc");
+    const previewModalLink = document.getElementById("previewModalLink");
+
+    function openPreviewModal(project) {
+      const colorMap = {
+        Simulation: "#f54f07",
+        Site: "#de31a4",
+        Game: "#20a886"
+      };
+      const textColorMap = {
+        Simulation: "#000",
+        Site: "#fff",
+        Game: "#000"
+      };
+
+      const accent = colorMap[project.category] || "#f54f07";
+      const txtColor = textColorMap[project.category] || "#000";
+
+      previewModalBox.style.boxShadow = `12px 12px 0 ${accent}`;
+      previewModalMedia.innerHTML = project.imageUrl
+        ? `<img src="${project.imageUrl}" alt="${project.title}" />`
+        : project.svg;
+
+      previewModalBadge.className = `category-badge badge-${project.category}`;
+      previewModalBadge.textContent = project.category;
+      previewModalHeading.textContent = project.title;
+      previewModalDesc.textContent = project.description;
+      previewModalLink.href = project.url;
+      previewModalLink.style.background = accent;
+      previewModalLink.style.color = txtColor;
+
+      previewModal.classList.add("open");
+    }
+
+    document.getElementById("closePreviewBtn").addEventListener("click", () => {
+      previewModal.classList.remove("open");
+    });
+
+    previewModal.addEventListener("click", (e) => {
+      if (e.target === previewModal) previewModal.classList.remove("open");
+    });
+
+    // Add Project Modal
+    const addModal = document.getElementById("addModal");
+    const addProjectForm = document.getElementById("addProjectForm");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    // Reliable Clipboard Copy Helper (supports iframe restrictions & live project state)
+    function copyTextToClipboard(text, successMessage) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      textarea.style.top = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+
+      try {
+        const ok = document.execCommand("copy");
+        if (ok) {
+          showToast(successMessage);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMessage));
+        }
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMessage));
+        }
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // Copy Full Single-File HTML Source (includes any newly added project cards!)
+    document.getElementById("copyCodeBtn").addEventListener("click", () => {
+      const rawHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const serializedProjects = JSON.stringify(PROJECTS, null, 2);
+      const updatedSource = rawHtml.replace(
+        /const PROJECTS = \[[\s\S]*?\n    \];/,
+        `const PROJECTS = ${serializedProjects};`
+      );
+      copyTextToClipboard(updatedSource, "Full HTML code copied to clipboard!");
+    });
+
+    // Copy Individual Project URL inside Inspector Modal
+    document.getElementById("previewCopyUrlBtn").addEventListener("click", () => {
+      const url = previewModalLink.href;
+      copyTextToClipboard(url, "Project URL copied!");
+    });
+
+    document.getElementById("openAddModalBtn").addEventListener("click", () => {
+      addModal.classList.add("open");
+    });
+
+    document.getElementById("closeAddBtn").addEventListener("click", () => {
+      addModal.classList.remove("open");
+    });
+
+    addModal.addEventListener("click", (e) => {
+      if (e.target === addModal) addModal.classList.remove("open");
+    });
+
+    addProjectForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("projTitle").value.trim();
+      const category = document.getElementById("projCategory").value;
+      const description = document.getElementById("projDesc").value.trim();
+      const url = document.getElementById("projUrl").value.trim();
+      const imageUrl = document.getElementById("projImg").value.trim();
+
+      const fallbackSvgByCat = {
+        Simulation: CUSTOM_SVGS.gravity,
+        Site: CUSTOM_SVGS.synthSite,
+        Game: CUSTOM_SVGS.orbitalGame
+      };
+
+      PROJECTS.unshift({
+        id: Date.now(),
+        title,
+        category,
+        description,
+        url,
+        imageUrl: imageUrl || null,
+        svg: fallbackSvgByCat[category]
+      });
+
+      updateCategoryCounts();
+      renderCards(activeFilter);
+      addProjectForm.reset();
+      addModal.classList.remove("open");
+      showToast(`Added "${title}" to your portfolio!`);
+    });
+
+    // Escape key closes open modals
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        previewModal.classList.remove("open");
+        addModal.classList.remove("open");
+      }
+    });
+
+    /* ==========================================================================
+       INTERACTIVE 5-COLOR BACKGROUND GRID & FLOATING NODES (CANVAS)
+       ========================================================================== */
+    const canvas = document.getElementById("bg-canvas");
+    const ctx = canvas.getContext("2d");
+    const PALETTE = ["#f54f07", "#de31a4", "#20a886", "#fff"];
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+    let mouse = { x: width / 2, y: height / 2, active: false };
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) {
+        mouse.x = e.touches[0].clientX;
+        mouse.y = e.touches[0].clientY;
+        mouse.active = true;
+      }
+    }, { passive: true });
+
+    const particles = Array.from({ length: 34 }, (_, i) => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.75,
+      vy: (Math.random() - 0.5) * 0.75,
+      size: Math.random() * 4 + 3,
+      color: PALETTE[i % PALETTE.length],
+      shape: i % 3 // 0: square, 1: circle, 2: diamond
+    }));
+
+    function animateBackground() {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle architectural grid
+      const gridSize = 64;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      // Update & draw geometric particles + connection lines
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        // Connect to mouse if nearby
+        if (mouse.active) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 170) {
+            ctx.strokeStyle = p.color;
+            ctx.globalAlpha = (1 - dist / 170) * 0.55;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        ctx.fillStyle = p.color;
+        if (p.shape === 0) {
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        } else if (p.shape === 1) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size / 1.7, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(animateBackground);
+    }
+
+    // Initialize Portfolio
+    updateCategoryCounts();
+    renderCards("all");
+    animateBackground();
+  </script>
+
+</body></html>
